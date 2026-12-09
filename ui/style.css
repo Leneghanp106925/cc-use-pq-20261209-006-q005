@@ -1,0 +1,69 @@
+:root {
+  font-family: "Noto Sans CJK SC", "PingFang SC", system-ui, sans-serif;
+  color: #1b2925;
+  background: #eef2ee;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+.mast {
+  padding: 19px clamp(16px, 4vw, 56px);
+  background: #213c32;
+  color: #f7f7ed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mast p { color: #c9d9cf; font-size: 12px; margin: 0 0 6px; letter-spacing: .08em; }
+.mast h1 { margin: 0; font-size: clamp(20px, 3vw, 30px); font-weight: 650; }
+.mast a { color: #d9f0ce; white-space: nowrap; font-size: 14px; }
+main { max-width: 1180px; min-height: 70vh; margin: 0 auto; padding: 24px clamp(16px, 3vw, 32px) 44px; }
+footer { text-align: center; padding: 14px; color: #63716b; font-size: 13px; }
+.page-title { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.page-title h2 { margin: 0; font-size: 23px; font-weight: 620; }
+a { color: #23684f; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.panel, .summary { background: #fff; border: 1px solid #d4ded6; padding: 18px; margin-bottom: 16px; border-radius: 8px; min-width: 0; }
+.panel h2, .summary h3 { margin: 0 0 12px; font-size: 18px; }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+.metric { min-width: 0; padding: 18px; border: 1px solid #d4ded6; background: #fdfffa; border-radius: 8px; }
+.metric p { color: #53665c; margin: 0 0 8px; font-size: 14px; }
+.metric strong { display: inline-block; font-size: 30px; line-height: 1.2; color: #163d31; }
+.metric small { margin-left: 6px; color: #6c7d75; }
+.scroll { max-width: 100%; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; white-space: nowrap; font-size: 14px; }
+caption { text-align: left; color: #54665c; padding-bottom: 8px; }
+th, td { padding: 11px 10px; border-bottom: 1px solid #edf0ed; vertical-align: top; }
+th { color: #586c61; font-size: 13px; font-weight: 600; background: #f7f9f6; }
+.status { display: inline-block; padding: 3px 8px; font-size: 12px; border-radius: 3px; background: #e9eeeb; color: #4d5f55; }
+.status.passed, .status.released { color: #21633e; background: #e0f1df; }
+.status.failed, .status.held { color: #833a29; background: #fbe4dc; }
+.status.missing, .status.incomplete, .status.recheck { color: #815c19; background: #fff1c8; }
+dl { display: grid; grid-template-columns: 1fr 2fr; margin: 0; gap: 10px; align-items: center; }
+dt { color: #5b6b62; }
+dd { margin: 0; word-break: break-all; }
+label { display: block; max-width: 440px; margin-bottom: 10px; color: #52675c; font-size: 14px; }
+label span { display: block; margin-bottom: 4px; }
+input, textarea, select { width: 100%; margin: 3px 0 5px; font: inherit; padding: 10px; border: 1px solid #a5b6ac; border-radius: 4px; background: #fff; color: #1b2925; }
+button { padding: 8px 12px; font: inherit; font-size: 14px; border: 1px solid #a7b9af; background: #f6faf5; color: #214133; border-radius: 4px; cursor: pointer; margin: 4px 4px 4px 0; }
+button.primary { background: #285d48; border-color: #285d48; color: white; }
+button:disabled { opacity: .52; cursor: default; }
+.problem { color: #a13526; }
+.message { min-height: 1.5em; margin: 6px 0; }
+fieldset { border: 1px solid #d4ded6; margin: 12px 0; border-radius: 6px; }
+.caption { color: #62756a; font-size: 13px; }
+.report-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 12px; }
+.history-detail { font-size: 12px; }
+.history-detail table { font-size: 12px; }
+:focus-visible { outline: 2px solid #477e60; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .metric { padding: 12px; }
+  .panel, .summary { padding: 12px; }
+  .mast { padding: 14px 12px; }
+  main { padding-top: 18px; }
+  th, td { padding: 8px; }
+  .page-title h2 { font-size: 20px; }
+}
