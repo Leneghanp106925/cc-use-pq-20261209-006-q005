@@ -6,12 +6,13 @@ import { tmpdir } from 'node:os';
 import { bundle } from '../frontend-pipeline/bundle.js';
 import { openDesk } from '../launch.js';
 import { makeReport } from '../plant/demo.js';
+import { populated } from '../plant/demo-large.js';
 
-async function fixture(t) {
+async function fixture(t, initial) {
   const folder = await mkdtemp(join(tmpdir(), 'quality-http-'));
   const dist = join(folder, 'dist');
   const manifest = await bundle(dist);
-  const station = await openDesk({ dist, port: 0, file: join(folder, 'desk.json') });
+  const station = await openDesk({ dist, port: 0, file: join(folder, 'desk.json'), initial });
   t.after(async () => {
     await new Promise(resolve => station.service.close(resolve));
     await rm(folder, { recursive: true, force: true });
@@ -134,4 +135,55 @@ test('实际构建资源的分包入口、响应类型和字节长度相符', as
   assert.match(css.headers.get('content-type'), /text\/css/);
   const missing = await fetch(origin + '/assets/unknown.js');
   assert.equal(missing.status, 404);
+});
+
+test('扫码查询 HTTP 入口区分报告版本用途并返回批次出货余额', async t => {
+  const { read, post } = await fixture(t, populated);
+  const lot = await read('/api/lookup?mode=lot&q=CT-20');
+  assert.equal(lot.status, 200);
+  assert.equal(lot.body.rowCount, 8);
+  assert.ok(lot.body.rows.length <= 20);
+  const metals = lot.body.series.find(series => series.code === 'metals');
+  const v1 = metals.history.find(row => row.revision === 1);
+  const v2 = metals.history.find(row => row.revision === 2);
+  assert.equal(v1.formal, true);
+  assert.equal(v2.formal, false);
+  const doc = await read('/api/lookup?mode=document&q=' + encodeURIComponent(metals.document));
+  assert.equal(doc.status, 200);
+  assert.equal(doc.body.series.length, 1);
+  for (const row of doc.body.rows) {
+    assert.equal(typeof row.shipped, 'number');
+    assert.equal(typeof row.available, 'number');
+  }
+  const missing = await read('/api/lookup?mode=lot&q=NO-SUCH');
+  assert.equal(missing.status, 404);
+  assert.equal(missing.body.code, 'lookup');
+  const badMode = await read('/api/lookup?mode=evil&q=CT-20');
+  assert.equal(badMode.status, 400);
+  assert.equal(badMode.body.code, 'lookup-mode');
+
+  const target = lot.body.rows.find(row => row.available > 0);
+  const baselineReply = await read('/api/lookup?mode=lot&q=CT-20&batch=' + encodeURIComponent(target.batch));
+  assert.equal(baselineReply.status, 200);
+  assert.equal(baselineReply.body.batch.id, target.batch);
+  const baselineQuery = encodeURIComponent(JSON.stringify(baselineReply.body));
+  const before = await read('/api/lookup?mode=lot&q=CT-20&batch=' +
+    encodeURIComponent(target.batch) + '&baseline=' + baselineQuery);
+  assert.deepEqual(before.body.drift, []);
+  const stock = (await read('/api/batches/' + target.batch + '/stock')).body;
+  await post('/api/batches/' + target.batch + '/ship', {
+    actor: 'lin', request: 'http-drift', reference: 'OUT-HTTP-DRIFT',
+    destination: '模拟门店', quantity: 5, expectedRemaining: stock.remaining,
+    decision: stock.decision, fingerprint: stock.fingerprint,
+  });
+  const after = await read('/api/lookup?mode=lot&q=CT-20&batch=' +
+    encodeURIComponent(target.batch) + '&baseline=' + baselineQuery);
+  assert.ok(after.body.drift.some(change => change.kind === 'shipped'));
+  const tampered = await read('/api/lookup?mode=lot&q=CT-20&batch=' +
+    encodeURIComponent(target.batch) + '&baseline=' + encodeURIComponent('{"mode":"lot"}'));
+  assert.equal(tampered.status, 400);
+  assert.equal(tampered.body.code, 'baseline');
+  const unknownSelection = await read('/api/lookup?mode=lot&q=CT-20&batch=G-999');
+  assert.equal(unknownSelection.status, 404);
+  assert.equal(unknownSelection.body.code, 'lookup-selection');
 });

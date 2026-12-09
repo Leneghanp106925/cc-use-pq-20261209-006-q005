@@ -55,6 +55,19 @@ button:disabled { opacity: .52; cursor: default; }
 fieldset { border: 1px solid #d4ded6; margin: 12px 0; border-radius: 6px; }
 .caption { color: #62756a; font-size: 13px; }
 .report-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 12px; }
+.scan-form { display: grid; grid-template-columns: minmax(120px, 180px) 1fr auto; gap: 10px; align-items: end; }
+.scan-form label { margin-bottom: 0; }
+.scan-form button { margin-bottom: 5px; white-space: nowrap; }
+.rev-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rev-head { font-weight: 600; color: #214133; }
+.row-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.drift { border-color: #c98a2e; background: #fff8e9; }
+.drift h2 { color: #815c19; }
+.drift-ok { border-color: #8fb89b; background: #f1f8f1; }
+.back-lookup { display: inline-block; margin: 0 0 14px; font-weight: 600; }
+@media (max-width: 600px) {
+  .scan-form { grid-template-columns: 1fr; }
+}
 .history-detail { font-size: 12px; }
 .history-detail table { font-size: 12px; }
 :focus-visible { outline: 2px solid #477e60; outline-offset: 2px; }

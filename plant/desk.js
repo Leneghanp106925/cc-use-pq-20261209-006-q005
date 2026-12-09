@@ -4,6 +4,7 @@ import { inspectEvidence, releaseStatus, registerDecision, certificate, compareD
 import { qualityLabel } from '../quality/summary.js';
 import { dispatch, inventorySnapshot } from './warehouse.js';
 import { dashboard, lotTrace } from './trace.js';
+import { lookup, lookupBaseline, describeDrift } from './lookup.js';
 
 export class Desk {
   constructor(register, clock = () => new Date().toISOString()) {
@@ -81,5 +82,20 @@ export class Desk {
 
   trace(lot) {
     return this.register.read(data => lotTrace(data, lot));
+  }
+
+  lookup(mode, term) {
+    return this.register.read(data => lookup(data, mode, term));
+  }
+
+  lookupBaseline(mode, term, batchId) {
+    return this.register.read(data => lookupBaseline(data, mode, term, batchId));
+  }
+
+  lookupSelection(mode, term, baseline) {
+    return this.register.read(data => {
+      const current = lookup(data, mode, term);
+      return { baseline, current, drift: describeDrift(baseline, current) };
+    });
   }
 }

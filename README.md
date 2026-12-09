@@ -4,9 +4,10 @@
 
 - Node.js 22.23.4，锁定 Rollup 3.29.5、Playwright Core 1.56.0。
 - `npm start`：在 http://127.0.0.1:4173 打开批次总览。可用 `?mode=full` 打开等价整包入口。
-- `npm test`：运行质量、仓储、恢复及 HTTP 业务测试。
+- `TEXTILE_FIXTURE=populated npm start`：载入含 48 个合法成衣批、多版报告、正式处置与出货记录的合成档案，供扫码查询演示。
+- `npm test`：运行质量、仓储、恢复、查询及 HTTP 业务测试。
 - `npm run build`：生成两个构建、分包清单和各资源大小。
-- `npm run acceptance`：启动真实 Chromium，以冷缓存、400 像素和约 640 Kib/s 模拟下行比较两条完整业务链。浏览器路径默认 /ms-playwright/chromium-1194/chrome-linux/chrome，可通过 CHROMIUM_EXECUTABLE 指定预装程序。
+- `npm run acceptance`：启动真实 Chromium，以冷缓存、400 像素和约 640 Kib/s 模拟下行比较两条完整业务链，并测量扫码查询的首屏字节、竞态与返回核对。浏览器路径默认 /ms-playwright/chromium-1194/chrome-linux/chrome，可通过 CHROMIUM_EXECUTABLE 指定预装程序。
 
 档案默认存入 `var/desk.json`；可用 TEXTILE_FILE 指定独立文件。一个本地服务进程负责一份档案。默认模拟角色魏工（检验）、韩工（处置）、林工（仓储）仅供本地演示。
 
@@ -29,5 +30,7 @@
 - GET /api/batches/G-101/certificate?version=1；加 download=1 可下载原凭证。/compare?before=1&after=2 比较新旧。
 - GET /api/batches/G-101/stock；POST /api/batches/G-101/ship 提交 actor、request、reference、destination、quantity、expectedRemaining、decision、fingerprint。
 - GET /api/trace/CT-21；/api/trace/CT-21/export 下载同一追查范围。
+- GET /api/lookup?mode=lot&q=CT-20：按来料批号查询报告身份、各版本是否被正式处置引用，以及关联成衣批的已出库与当前可出库件数。mode=document 时按报告号查询；首屏最多 20 行。
+- GET /api/lookup?mode=lot&q=CT-20&batch=G-301：取得进入凭证或库存前的选择基线；再加 baseline=<JSON> 返回基线与当前事实的逐项差异（出货、处置状态、报告版次等）。
 
 数量均为件，日期使用 YYYY-MM-DD。错误回复提供 code、message 和可选 detail。

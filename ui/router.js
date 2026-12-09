@@ -1,11 +1,15 @@
-import { el, button, errorBox, label, table, details } from './widgets.js';
+import { el, button, errorBox, label, table, field } from './widgets.js';
 
 export function link(state, value = '') {
   const query = new URLSearchParams(location.search);
   query.delete('view');
   query.delete('id');
   if (state !== 'queue') query.set('view', state);
-  if (value) query.set('id', value);
+  if (state === 'lookup' && value) {
+    for (const [key, entry] of new URLSearchParams(value)) query.set(key, entry);
+  } else if (value) {
+    query.set('id', value);
+  }
   return '/?' + query.toString();
 }
 
@@ -45,6 +49,7 @@ async function queue(context) {
     el('div', { class: 'cards' }, cards.map(([title, number, unit]) =>
       el('article', { class: 'metric' }, el('p', {}, title),
         el('strong', {}, number), el('small', {}, unit)))),
+    el('section', { class: 'panel scan' }, el('h2', {}, '仓储扫码查询'), scanLookup(context)),
     el('section', { class: 'panel' }, table(
       ['批号', '款式', '生产日', '检验情况', '处置', '可发 / 在库', '操作'], rows, '当前批次'),
       el('p', { class: 'caption', 'data-revision': board.revision }, '档案版本 ' + board.revision)),
@@ -53,12 +58,27 @@ async function queue(context) {
   );
 }
 
+function scanLookup(context) {
+  const term = el('input', { placeholder: '扫描或输入报告号 / 来料批号，例如 CT-21',
+    'aria-label': '报告号或来料批号', maxlength: 64, enterkeyhint: 'search' });
+  const mode = el('select', { 'aria-label': '查询条件' },
+    el('option', { value: 'lot' }, '来料批号'),
+    el('option', { value: 'document' }, '报告号'));
+  return el('form', { class: 'scan-form', onsubmit: event => {
+    event.preventDefault();
+    const value = term.value.trim();
+    if (!value) return;
+    context.go('lookup', new URLSearchParams({ mode: mode.value, q: value }).toString());
+  } }, field('查询条件', mode), field('扫描编号', term),
+    el('button', { type: 'submit', class: 'primary' }, '查询出货与待核验'));
+}
+
 function traceLookup(context) {
   const lot = el('input', { placeholder: '例如 CT-21', 'aria-label': '物料批号', maxlength: 64 });
   return el('form', { onsubmit: event => {
     event.preventDefault();
     if (lot.value.trim()) context.go('trace', lot.value.trim());
-  } }, el('label', {}, '按物料批号', lot), el('button', { type: 'submit' }, '追查'));
+  } }, field('按物料批号', lot), el('button', { type: 'submit' }, '追查'));
 }
 
 export function mount(loaders) {
@@ -90,7 +110,16 @@ export function mount(loaders) {
   }
   function fromAddress() {
     const params = new URLSearchParams(location.search);
-    return go(params.get('view') || 'queue', params.get('id') || '', false);
+    const view = params.get('view') || 'queue';
+    if (view === 'lookup') {
+      const id = new URLSearchParams();
+      for (const key of ['mode', 'q', 'batch']) {
+        const value = params.get(key);
+        if (value) id.set(key, value);
+      }
+      return go('lookup', id.toString(), false);
+    }
+    return go(view, params.get('id') || '', false);
   }
   window.addEventListener('popstate', fromAddress);
   document.querySelector('nav a').addEventListener('click', event => {

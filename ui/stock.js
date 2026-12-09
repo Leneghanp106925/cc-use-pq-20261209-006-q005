@@ -1,5 +1,6 @@
-import { el, field, input, panel, select, table, submit, errorBox, label, details } from './widgets.js';
+import { el, field, input, panel, table, submit, errorBox, label, details } from './widgets.js';
 import { action, request } from './router.js';
+import { returnToLookup } from './back-lookup.js';
 
 export async function render(context) {
   const record = await request('/api/batches/' + encodeURIComponent(context.id) + '/stock');
@@ -19,6 +20,7 @@ export async function render(context) {
   context.root.replaceChildren(
     el('div', { class: 'page-title' }, el('h2', {}, '出库 ' + record.batch),
       action('返回检验', 'inspection', record.batch, context), action('总览', 'queue', '', context)),
+    returnToLookup(context),
     details('库存与放行', [
       ['处置', label(record.release)], ['原始数量', record.initial],
       ['出库', record.shipped], ['剩余', record.remaining], ['可出库', record.available],

@@ -70,6 +70,26 @@ async function api(request, url, desk, response) {
         return;
       }
     }
+    if (collection === 'lookup' && parts.length === 1) {
+      const mode = url.searchParams.get('mode') || 'lot';
+      const term = url.searchParams.get('q') ?? '';
+      const batch = url.searchParams.get('batch');
+      if (batch && !url.searchParams.has('baseline')) {
+        return desk.lookupBaseline(mode, term, batch);
+      }
+      if (batch) {
+        let baseline;
+        try {
+          baseline = JSON.parse(url.searchParams.get('baseline') ?? '');
+        } catch {
+          throw new DeskError(400, 'baseline', '选择基线不是有效 JSON');
+        }
+        ensure(baseline && baseline.mode === mode && baseline.term === term &&
+          baseline.batch?.id === batch, 'baseline', '选择基线与当前查询不一致');
+        return desk.lookupSelection(mode, term, baseline);
+      }
+      return desk.lookup(mode, term);
+    }
   }
   if (method === 'POST') {
     const body = await readBody(request);
